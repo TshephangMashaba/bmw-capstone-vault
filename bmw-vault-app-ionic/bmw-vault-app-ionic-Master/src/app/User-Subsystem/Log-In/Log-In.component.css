@@ -1,0 +1,119 @@
+/* Floating Icons Background */
+.floating-icons-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+ion-content {
+  --overflow: hidden;
+}
+
+.floating-icon {
+  position: absolute;
+  font-size: 1.5rem; /* Reduced from 2rem */
+  color: rgba(30, 64, 175, 0.3);
+  animation: float-up 15s linear infinite;
+  will-change: transform;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  transition: all 0.5s ease;
+  bottom: -100px;
+}
+
+.floating-icon:hover {
+  color: rgba(59, 130, 246, 0.7);
+  transform: scale(1.3); /* Reduced from 1.5 */
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  animation-play-state: paused;
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.5;
+  }
+  90% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(calc(-100vh - 100px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Login container */
+.login-container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px 0;
+  justify-content: space-between;
+}
+
+/* Logo section */
+.logo {
+  max-width: 180px; /* Reduced from 250px */
+  max-height: 180px; /* Reduced from 250px */
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  transition: transform 0.3s ease;
+  margin: 0 auto;
+  display: block;
+}
+
+.login-title {
+  font-weight: bold;
+  font-size: 1.5rem; /* Smaller title */
+  text-align: center;
+  margin: 10px 0 5px 0;
+}
+
+.subtitle {
+  font-size: 0.8rem; /* Smaller subtitle */
+  text-align: center;
+  margin: 0 0 15px 0;
+  color: #666;
+}
+
+/* Input fields */
+.input-item {
+  --min-height: 40px; /* Reduced height */
+  margin-bottom: 12px;
+}
+
+ion-label {
+  font-size: 0.85rem !important; /* Smaller label */
+}
+
+ion-input {
+  font-size: 0.9rem !important; /* Smaller input text */
+}
+
+/* Buttons */
+ion-button {
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+  font-size: 0.85rem !important; /* Smaller button text */
+  height: 36px; /* Smaller button height */
+  margin: 8px 0;
+}
+
+/* Forgot password link */
+.forgot-password ion-button {
+  font-size: 0.75rem !important;
+  margin: 5px 0;
+}
+
+/* Validation errors */
+.validation-error small {
+  font-size: 0.7rem !important;
+}

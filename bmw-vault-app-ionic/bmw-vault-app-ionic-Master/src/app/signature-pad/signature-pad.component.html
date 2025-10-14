@@ -1,0 +1,24 @@
+<div class="signature-container">
+      <div class="signature-header">
+        <h3>{{ title }}</h3>
+        <ion-button size="small" (click)="clear()" fill="clear">
+          <ion-icon name="trash"></ion-icon>
+          Clear
+        </ion-button>
+      </div>
+      
+      <canvas #signatureCanvas 
+              width="400" 
+              height="200"
+              style="border: 2px dashed #ccc; border-radius: 8px; background: #f9f9f9; touch-action: none;">
+      </canvas>
+      
+      <div class="signature-actions">
+        <ion-button (click)="cancel()" fill="outline" size="small">
+          Cancel
+        </ion-button>
+        <ion-button (click)="save()" [disabled]="!hasSignature" size="small">
+          Confirm Signature
+        </ion-button>
+      </div>
+    </div>

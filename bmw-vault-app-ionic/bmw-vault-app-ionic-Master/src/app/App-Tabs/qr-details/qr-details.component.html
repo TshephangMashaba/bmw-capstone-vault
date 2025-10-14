@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/assets" text="Back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Asset Details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Loading asset details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <ion-card color="danger">
+      <ion-card-header>
+        <ion-card-title>Error Loading Asset</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Could not load asset details. Redirecting to assets list...</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Success State -->
+  <div *ngIf="!loading && !error && asset" class="asset-details-container">
+    <!-- Asset Image -->
+    <div class="asset-image-container">
+      <img [src]="getAssetImageUrl(asset.imagePath)" 
+           (error)="handleImageError($event)"
+           class="asset-image"
+           alt="Asset image">
+      <ion-badge class="asset-status-badge" [color]="getStatusColor(asset.assetStatusId)">
+        {{asset.assetStatus}}
+      </ion-badge>
+    </div>
+
+    <!-- Asset Info Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{asset.assetName}}</ion-card-title>
+        <ion-card-subtitle>{{asset.assetType}}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p class="asset-description">{{asset.assetDescription}}</p>
+        
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6">
+              <ion-label class="detail-label">Serial Number</ion-label>
+              <p class="detail-value">{{asset.serialNumber || 'N/A'}}</p>
+            </ion-col>
+            <ion-col size="6">
+              <ion-label class="detail-label">Status</ion-label>
+              <p class="detail-value">{{asset.assetStatus}}</p>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <ion-label class="detail-label">Added On</ion-label>
+              <p class="detail-value">{{asset.createdAt | date:'mediumDate'}}</p>
+            </ion-col>
+            <ion-col size="6">
+              <ion-label class="detail-label">Assigned To</ion-label>
+              <p class="detail-value">{{asset.assignedTo || 'Unassigned'}}</p>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    
+
+    <!-- Evaluations Section -->
+    <ion-card *ngIf="evaluations.length > 0">
+      <ion-card-header>
+        <ion-card-title>Evaluations</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item *ngFor="let evaluation of evaluations" class="evaluation-item">
+            <ion-label>
+              <h3 class="evaluation-title">{{evaluation.evaluationName}}</h3>
+              <p class="evaluation-description">{{evaluation.evaluationDescription}}</p>
+              <div class="evaluation-footer">
+                <ion-badge [color]="getConditionColor(evaluation.assetConditionId)">
+                  {{evaluation.condition}}
+                </ion-badge>
+                <span class="evaluation-date">{{evaluation.evaluationDate | date:'shortDate'}}</span>
+              </div>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

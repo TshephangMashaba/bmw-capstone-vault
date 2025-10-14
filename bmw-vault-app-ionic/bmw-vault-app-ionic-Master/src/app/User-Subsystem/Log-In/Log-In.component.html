@@ -1,0 +1,80 @@
+<ion-content class="ion-padding">
+  <!-- Floating Icons Background -->
+  <div class="floating-icons-container">
+    <div *ngFor="let icon of floatingIcons" class="floating-icon" 
+         [style.left]="icon.left"
+         [style.animation-duration]="icon.duration"
+         [style.animation-delay]="icon.delay">
+      <ion-icon [name]="icon.name"></ion-icon>
+    </div>
+  </div>
+
+  <div class="login-container">
+    <!-- Logo/Header Section -->
+    <div class="logo-section">
+      <img src="/assets/BMW Vault Logo 2.svg" alt="BMW Logo" class="logo" style="display: block; margin: 0 auto;">
+      <h1 class="login-title" style="font-weight: bold;">Log In</h1>
+      <p class="subtitle" style="font-size: 0.9em;">Please sign in to continue</p>
+    </div>
+    
+
+    <!-- Login Form -->
+    <form (ngSubmit)="onLogin(loginForm)" #loginForm="ngForm" class="ion-margin-top">
+      <ion-item lines="full" class="ion-margin-bottom">
+        <ion-label position="floating">Email</ion-label>
+        <ion-input 
+          type="email" 
+          name="email"
+          [(ngModel)]="userObj.email"
+          #email="ngModel"
+          required
+          email
+          placeholder="">
+        </ion-input>
+      </ion-item>
+      <div *ngIf="submitted && email.errors" class="validation-error">
+        <ion-text color="danger">
+          <small *ngIf="email.errors['required']">Email is required</small>
+          <small *ngIf="email.errors['email']">Please enter a valid email</small>
+        </ion-text>
+      </div>
+
+      <ion-item lines="full" class="ion-margin-bottom">
+        <ion-label position="floating">Password</ion-label>
+        <ion-input 
+          type="password" 
+          name="password"
+          [(ngModel)]="userObj.password"
+          #password="ngModel"
+          required
+          minlength="6"
+          placeholder="">
+        </ion-input>
+      </ion-item>
+      <div *ngIf="submitted && password.errors" class="validation-error">
+        <ion-text color="danger">
+          <small *ngIf="password.errors['required']">Password is required</small>
+          <small *ngIf="password.errors['minlength']">Password must be at least 6 characters</small>
+        </ion-text>
+      </div>
+
+
+      <ion-button 
+        expand="block" 
+        type="submit"
+        class="ion-margin-top login-button">
+        Login
+      </ion-button>
+
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        routerLink="/Launch-Screen"
+        class="ion-margin-top cancel-button">
+        Cancel
+      </ion-button>
+    </form>
+
+
+  </div>
+</ion-content>

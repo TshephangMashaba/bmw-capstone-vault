@@ -1,0 +1,41 @@
+ /* Style for the vault tab */
+  .vault-tab {
+    --background: transparent;
+    overflow: visible;
+    position: relative; /* Ensure this creates a stacking context */
+    z-index: 0; /* Default stacking */
+  }
+  
+  .vault-circle {
+    position: absolute;
+    top: -20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6e8efb, #a777e3);
+    display: flex;
+    align-items: center;
+     margin-top: 20px;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    z-index: 1; /* Significantly higher z-index */
+  }
+  
+  .vault-circle ion-icon {
+    color: white;
+    font-size: 24px;
+  }
+  
+  /* Adjust tab bar to accommodate the raised circle */
+  ion-tab-bar {
+    padding-top: 10px;
+    height: 100px;
+    position: relative; /* Create stacking context */
+    z-index: 0; /* Default stacking */
+  }
+
+  /* Ensure other tab buttons stay below the circle */
+  ion-tab-button:not(.vault-tab) {
+    z-index: 0;
+    position: relative;
+  }

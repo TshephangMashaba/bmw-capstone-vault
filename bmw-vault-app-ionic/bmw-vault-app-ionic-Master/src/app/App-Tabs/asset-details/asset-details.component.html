@@ -1,0 +1,320 @@
+<!-- View Asset Details Modal -->
+<ion-modal [isOpen]="isAssetModalOpen" (didDismiss)="closeAssetModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar [style.--background]="selectedAsset ? getAssetColor(selectedAsset.id) : '#0066cc'" style="--color: white;">
+        <ion-title>{{selectedAsset?.name}} Details</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeAssetModal()" style="--color: white;">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <!-- Asset Image Section -->
+      <div style="text-align: center; margin-bottom: 24px;" *ngIf="selectedAsset">
+        <div style="width: 100%; height: 200px; border-radius: 16px; overflow: hidden; position: relative;">
+          <img *ngIf="getFullImageUrl(selectedAsset.imageUrl)" 
+               [src]="getFullImageUrl(selectedAsset.imageUrl)" 
+               style="width: 100%; height: 100%; object-fit: cover;">
+          <div *ngIf="!getFullImageUrl(selectedAsset.imageUrl)" 
+               [style.background]="getAssetGradient(selectedAsset.id)" 
+               style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+            <ion-icon [name]="getAssetIcon(selectedAsset.id)" style="color: white; font-size: 64px;"></ion-icon>
+          </div>
+        </div>
+      </div>
+
+
+   <!-- Asset Details Card -->
+      <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;" *ngIf="selectedAsset">
+        <h2 style="font-size: 20px; font-weight: 700; color: #1a1a1a; margin: 0 0 12px 0;">{{selectedAsset.name}}</h2>
+        <p style="color: #666; margin: 0 0 16px 0;">{{selectedAsset.description}}</p>
+        
+        <ion-grid style="margin-bottom: 16px;">
+          <ion-row>
+            <ion-col size="6">
+              <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Available</div>
+              <div style="font-weight: 600; color: #1a1a1a;">{{selectedAsset.quantityAvailable}} units</div>
+            </ion-col>
+            <ion-col size="6">
+              <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Max Duration</div>
+              <div style="font-weight: 600; color: #1a1a1a;">{{selectedAsset.maxLoanDuration}} days</div>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Created At</div>
+              <div style="font-weight: 600; color: #1a1a1a;">{{selectedAsset.createdAt | date:'mediumDate'}}</div>
+            </ion-col>
+            <ion-col size="6">
+              <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Asset ID</div>
+              <div style="font-weight: 600; color: #1a1a1a;">#{{selectedAsset.id}}</div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- Action Buttons - Only show for admin -->
+        <div *ngIf="isAdmin" style="display: flex; gap: 12px; margin-top: 16px;">
+          <ion-button expand="block" fill="outline" 
+                      style="--border-radius: 12px; height: 48px; font-weight: 600;"
+                      (click)="openEditModal()">
+            <ion-icon slot="start" name="create"></ion-icon>
+            Edit
+          </ion-button>
+          
+          <ion-button expand="block" fill="outline" color="danger" 
+                      style="--border-radius: 12px; height: 48px; font-weight: 600;"
+                      (click)="openDeleteModal()">
+            <ion-icon slot="start" name="trash"></ion-icon>
+            Delete
+          </ion-button>
+          
+          <ion-button expand="block" fill="outline" color="success" 
+                      style="--border-radius: 12px; height: 48px; font-weight: 600;"
+                      (click)="openEvaluationsModal()">
+            <ion-icon slot="start" name="document-text"></ion-icon>
+            Evaluations
+          </ion-button>
+        </div>
+
+   <!-- Add to Cart Section - Only show for non-admin -->
+        <div *ngIf="!isAdmin">
+          <ion-item style="--background: #f5f7fa; border-radius: 8px; margin: 16px 0;">
+            <ion-label>Request Duration (days)</ion-label>
+            <ion-select [(ngModel)]="selectedDuration" interface="action-sheet" style="--padding-start: 12px; --padding-end: 12px;">
+              <ion-select-option *ngFor="let duration of durationOptions" [value]="duration">{{duration}}</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-button expand="block" 
+                      [style.--background]="isInCart(selectedAsset.id) ? '#cc0000' : getAssetColor(selectedAsset.id)"
+                      style="--border-radius: 12px; height: 48px; font-weight: 600; margin-top: 8px;"
+                      (click)="isInCart(selectedAsset.id) ? removeSelectedFromCart() : addSelectedToCart()">
+            <ion-icon slot="start" name="cart"></ion-icon>
+            {{isInCart(selectedAsset.id) ? 'Remove from Cart' : 'Add to Cart'}}
+          </ion-button>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Edit Asset Modal (within same component) -->
+<ion-modal [isOpen]="isEditModalOpen" (didDismiss)="closeEditModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #0066cc; --color: white;">
+        <ion-title>Edit Asset</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeEditModal()" style="--color: white;">Cancel</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form [formGroup]="editForm" (ngSubmit)="updateAsset()">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <div style="width: 120px; height: 120px; background: #f5f7fa; border-radius: 16px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; border: 2px dashed #ccc; position: relative; overflow: hidden;">
+            <img *ngIf="editPreviewImage" [src]="editPreviewImage" style="width: 100%; height: 100%; object-fit: cover;">
+            <ion-icon *ngIf="!editPreviewImage" name="camera" style="font-size: 32px; color: #666;"></ion-icon>
+            <ion-button fill="clear" style="--color: #0066cc; position: absolute; bottom: -12px; right: -12px; --padding-start: 0; --padding-end: 0; --padding-top: 0; --padding-bottom: 0; width: 36px; height: 36px;">
+              <ion-icon name="add" style="font-size: 20px;"></ion-icon>
+              <input type="file" accept="image/*" style="position: absolute; width: 100%; height: 100%; opacity: 0; top: 0; left: 0;" (change)="onEditImageSelected($event)">
+            </ion-button>
+          </div>
+        </div>
+
+        <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px;">
+          <ion-label position="floating">Asset Name</ion-label>
+          <ion-input type="text" formControlName="name" placeholder="e.g., BMW Laptop"></ion-input>
+        </ion-item>
+        
+        <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px;">
+          <ion-label position="floating">Description</ion-label>
+          <ion-textarea rows="3" formControlName="description" placeholder="Enter detailed description"></ion-textarea>
+        </ion-item>
+        
+        <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px;">
+          <ion-label>Max Loan Duration (days)</ion-label>
+          <ion-select interface="popover" formControlName="maxLoanDuration" placeholder="Select duration">
+            <ion-select-option *ngFor="let days of [1,2,3,4,5,6,7,10,14,21,30]" [value]="days">{{days}}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        
+        <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px;">
+          <ion-label>Quantity Available</ion-label>
+          <ion-select formControlName="quantityAvailable" interface="popover" placeholder="Select quantity">
+            <ion-select-option *ngFor="let qty of [].constructor(20); let i = index" [value]="i + 1">{{i + 1}}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        
+        <ion-button type="submit" expand="block" style="--background: #0066cc; --border-radius: 12px; height: 48px; font-weight: 600; margin-top: 24px;"
+                    [disabled]="editForm.invalid || isUpdatingAsset">
+          <span *ngIf="!isUpdatingAsset">Update Asset</span>
+          <ion-spinner *ngIf="isUpdatingAsset" name="crescent"></ion-spinner>
+        </ion-button>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Delete Confirmation Modal (within same component) -->
+<ion-modal [isOpen]="isDeleteModalOpen" (didDismiss)="closeDeleteModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #cc0000; --color: white;">
+        <ion-title>Confirm Delete</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeDeleteModal()" style="--color: white;">Cancel</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div style="text-align: center; padding: 24px;">
+        <div style="width: 80px; height: 80px; background: rgba(204,0,0,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+          <ion-icon name="warning" style="color: #cc0000; font-size: 48px;"></ion-icon>
+        </div>
+        <h2 style="font-size: 20px; font-weight: 700; color: #1a1a1a; margin: 0 0 12px 0;">Delete {{selectedAsset?.name}}?</h2>
+        <p style="color: #666; margin: 0 0 24px 0;">This action cannot be undone. All related data will be permanently removed.</p>
+        
+        <ion-button expand="block" style="--background: #cc0000; --border-radius: 12px; height: 48px; font-weight: 600;"
+                    (click)="confirmDelete()">
+          Delete Asset
+        </ion-button>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Evaluations Modal (within same component) -->
+<ion-modal [isOpen]="isEvaluationsModalOpen" (didDismiss)="closeEvaluationsModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #00aa55; --color: white;">
+        <ion-title>{{selectedAsset?.name}} Evaluations</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeEvaluationsModal()" style="--color: white;">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="font-size: 18px; font-weight: 700; color: #1a1a1a; margin: 0;">Evaluation History</h2>
+          <ion-button size="small" fill="outline" color="success" (click)="openCreateEvaluationModal()">
+            <ion-icon slot="start" name="add"></ion-icon>
+            New Evaluation
+          </ion-button>
+        </div>
+        
+        <div *ngIf="evaluations.length === 0" style="text-align: center; padding: 24px;">
+          <ion-icon name="document-text-outline" style="font-size: 48px; color: #ccc;"></ion-icon>
+          <h3 style="font-size: 16px; color: #666; margin: 16px 0 8px;">No evaluations yet</h3>
+          <p style="color: #999; margin: 0;">Add the first evaluation for this asset</p>
+        </div>
+        
+        <ion-list *ngIf="evaluations.length > 0" style="background: transparent;">
+          <ion-item *ngFor="let eval of evaluations" style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 8px;">
+            <ion-avatar slot="start" style="width: 40px; height: 40px; background: rgba(0,170,85,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+              <ion-icon name="document-text" style="color: #00aa55; font-size: 20px;"></ion-icon>
+            </ion-avatar>
+            <ion-label>
+              <h3 style="font-weight: 600; font-size: 14px; color: #1a1a1a; margin-bottom: 4px;">{{eval.condition}}</h3>
+              <p style="font-size: 12px; color: #666; margin: 0;">Evaluated by {{eval.evaluatedBy}} on {{eval.evaluationDate | date:'mediumDate'}}</p>
+            </ion-label>
+            <div slot="end" style="display: flex; flex-direction: column; align-items: flex-end;">
+              <ion-badge color="success" style="font-size: 10px; margin-bottom: 4px;">Score: {{eval.functionalityScore}}/5</ion-badge>
+              <ion-button size="small" fill="clear" style="--padding-start: 4px; --padding-end: 4px;" (click)="viewEvaluationDetails(eval)">
+                <ion-icon name="eye" style="font-size: 16px; color: #666;"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-item>
+        </ion-list>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Create Evaluation Modal (within same component) -->
+<ion-modal [isOpen]="isCreateEvaluationModalOpen" (didDismiss)="closeCreateEvaluationModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #00aa55; --color: white;">
+        <ion-title>New Evaluation</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeCreateEvaluationModal()" style="--color: white;">Cancel</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form [formGroup]="evaluationForm" (ngSubmit)="submitEvaluation()">
+        <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;">
+          <ion-item style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 16px;">
+            <ion-label position="floating">Condition *</ion-label>
+            <ion-select formControlName="condition" interface="action-sheet">
+              <ion-select-option value="New">New</ion-select-option>
+              <ion-select-option value="Like New">Like New</ion-select-option>
+              <ion-select-option value="Good">Good</ion-select-option>
+              <ion-select-option value="Fair">Fair</ion-select-option>
+              <ion-select-option value="Poor">Poor</ion-select-option>
+              <ion-select-option value="Broken">Broken</ion-select-option>
+            </ion-select>
+          </ion-item>
+          
+          <ion-item style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 16px;">
+            <ion-label position="floating">Functionality Score (1-5) *</ion-label>
+            <ion-range formControlName="functionalityScore" min="1" max="5" step="1" snaps="true" ticks="true">
+              <ion-icon slot="start" name="sad" style="color: #cc0000;"></ion-icon>
+              <ion-icon slot="end" name="happy" style="color: #00aa55;"></ion-icon>
+            </ion-range>
+          </ion-item>
+          
+          <ion-item style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 16px;">
+            <ion-label position="floating">Notes</ion-label>
+            <ion-textarea rows="3" formControlName="notes"></ion-textarea>
+          </ion-item>
+          
+          <ion-button type="submit" expand="block" style="--background: #00aa55; --border-radius: 12px; height: 48px; font-weight: 600;"
+                      [disabled]="evaluationForm.invalid || isSubmittingEvaluation">
+            <span *ngIf="!isSubmittingEvaluation">Submit Evaluation</span>
+            <ion-spinner *ngIf="isSubmittingEvaluation" name="crescent"></ion-spinner>
+          </ion-button>
+        </div>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Evaluation Details Modal (within same component) -->
+<ion-modal [isOpen]="isEvaluationDetailsModalOpen" (didDismiss)="closeEvaluationDetailsModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #00aa55; --color: white;">
+        <ion-title>Evaluation Details</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeEvaluationDetailsModal()" style="--color: white;">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding" *ngIf="selectedEvaluation">
+      <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="font-size: 18px; font-weight: 700; color: #1a1a1a; margin: 0;">{{selectedEvaluation.condition}}</h2>
+          <ion-badge color="success" style="font-size: 12px; font-weight: 600;">
+            Score: {{selectedEvaluation.functionalityScore}}/5
+          </ion-badge>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Evaluated By</div>
+          <div style="font-weight: 600; color: #1a1a1a; margin-bottom: 12px;">{{selectedEvaluation.evaluatedBy}}</div>
+          
+          <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Evaluation Date</div>
+          <div style="font-weight: 600; color: #1a1a1a; margin-bottom: 12px;">{{selectedEvaluation.evaluationDate | date:'mediumDate'}}</div>
+          
+          <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Notes</div>
+          <div style="color: #666; margin-bottom: 12px;">{{selectedEvaluation.notes || 'No notes provided'}}</div>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

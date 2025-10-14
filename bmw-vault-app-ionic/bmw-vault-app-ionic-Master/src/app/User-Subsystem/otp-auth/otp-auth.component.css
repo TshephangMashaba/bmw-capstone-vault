@@ -1,0 +1,55 @@
+.otp-container {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 20px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.otp-image {
+  max-width: 200px;
+  margin: 20px auto;
+  display: block;
+}
+
+.otp-input-item {
+  --background: #f8f9fa;
+  border-radius: 8px;
+  margin: 30px 0;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  
+  ion-input {
+    --padding-start: 0;
+    --padding-end: 0;
+    letter-spacing: 20px;
+    font-size: 1.4rem;
+    font-weight: bold;
+  }
+}
+
+.verify-button {
+  --border-radius: 8px;
+  margin: 10px 0;
+  height: 50px;
+  font-weight: bold;
+}
+
+.resend-button {
+  --border-radius: 8px;
+  --border-width: 2px;
+  margin: 10px 0;
+  height: 50px;
+  font-weight: bold;
+}
+
+ion-text h1 {
+  font-size: 1.5rem;
+  margin-top: 20px;
+}
+
+ion-text p {
+  margin: 8px 0;
+}

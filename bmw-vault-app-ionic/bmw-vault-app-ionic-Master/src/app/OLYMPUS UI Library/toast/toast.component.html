@@ -1,0 +1,15 @@
+
+<div class="toast-container">
+  <ion-toast *ngFor="let toast of toastService.toasts" 
+             [class]="getToastClass(toast.type)"
+             [position]="'top'"
+             [duration]="toast.duration || 3000"
+             (ionToastDidDismiss)="toastService.remove(toast)">
+    <div class="toast-content">
+      <ion-icon [name]="getIconName(toast.type)" 
+                [color]="toast.type"
+                slot="start"></ion-icon>
+      <ion-text color="medium">{{ toast.message }}</ion-text>
+    </div>
+  </ion-toast>
+</div>

@@ -1,0 +1,100 @@
+<ng-template #loading>
+  <div style="text-align: center; padding: 32px 20px; color: #666;">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p style="font-size: 14px; margin-top: 16px;">Loading notifications...</p>
+  </div>
+</ng-template>
+
+<ion-content [fullscreen]="true" style="--background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);">
+  <!-- Header Section -->
+  <div style="background: linear-gradient(135deg, #0066cc 0%, #004499 50%, #1a1a1a 100%); padding: 24px 20px; color: white; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <h1 style="font-size: 28px; font-weight: 800; margin: 0 0 12px 0; text-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+      Notifications
+    </h1>
+    <p style="font-size: 14px; opacity: 0.9; margin: 0; line-height: 1.5;">
+      Stay updated with your asset requests and project updates
+    </p>
+  </div>
+
+  <!-- Notification List -->
+  <div style="padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+
+      <div>
+        <ion-button fill="clear" style="color: #0066cc; padding-right: 0;" (click)="markAllAsRead()">
+          Mark All Read
+        </ion-button>
+        <ion-button fill="clear" style="color: #ff3366; padding-right: 0;" (click)="clearAll()">
+          Clear All
+          <ion-icon slot="end" name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Notification Cards -->
+    <ion-list style="background: transparent;">
+      <ng-container *ngIf="notifications$ | async as notifications">
+        <!-- Empty State -->
+        <div *ngIf="notifications.length === 0" style="text-align: center; padding: 32px 20px; color: #666;">
+          <ion-icon name="notifications-off" style="font-size: 48px; color: #999; margin-bottom: 16px;"></ion-icon>
+          <h3 style="font-size: 16px; font-weight: 600; margin: 0 0 8px 0; color: #1a1a1a;">No New Notifications</h3>
+          <p style="font-size: 14px; margin: 0;">You're all caught up! Check back later for updates.</p>
+        </div>
+
+        <!-- Notifications List -->
+        <ion-item 
+  *ngFor="let notification of notifications"
+  style="background: white; border-radius: 16px; padding-left: 0; --inner-padding-end: 0; margin-bottom: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);"
+  [style.opacity]="notification.read ? '0.8' : '1'"
+  (click)="markAsRead(notification)"
+>
+          <div style="display: flex; align-items: center; width: 100%; padding: 16px;">
+            <div [style.background]="getNotificationColor(notification.type)" style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+              <ion-icon [name]="getNotificationIcon(notification.type)" style="color: white; font-size: 20px;"></ion-icon>
+            </div>
+            <div style="flex: 1;">
+              <h3 style="font-size: 14px; font-weight: 600; margin: 0; color: #1a1a1a;">{{notification.title}}</h3>
+              <p style="font-size: 12px; color: #666; margin: 4px 0 0 0;">{{notification.message}}</p>
+              <p style="font-size: 11px; color: #999; margin: 4px 0 0 0;">{{formatTimeSince(notification.timestamp)}}</p>
+            </div>
+            <ion-icon *ngIf="!notification.read" name="ellipse" style="color: #0066cc; font-size: 12px;"></ion-icon>
+          </div>
+        </ion-item>
+      </ng-container>
+    </ion-list>
+  </div>
+</ion-content>
+
+<ion-tab-bar slot="bottom" style="--background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); --border: none; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); backdrop-filter: blur(10px);">
+
+  <ion-tab-button tab="home" [routerLink]="['/home']">
+    <ion-icon aria-hidden="true" name="home" style="color: #6b7280; font-size: 24px;"></ion-icon>
+    <ion-label style="color: #6b7280; font-weight: 600;">Home</ion-label>
+  </ion-tab-button>
+  
+  <ion-tab-button tab="assets" [routerLink]="['/assets']">
+    <ion-icon aria-hidden="true" name="briefcase" style="color: #6b7280; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #6b7280;">Assets</ion-label>
+  </ion-tab-button>
+  
+  <ion-tab-button tab="vault" [routerLink]="['/vault']" class="vault-tab" style="position: relative;">
+    <div style="position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4); border: 3px solid white;">
+      <ion-icon aria-hidden="true" name="storefront" style="color: white; font-size: 24px;"></ion-icon>
+    </div>
+    <ion-label style="color: #667eea; margin-top: 32px; font-weight: 600; font-size: 11px;">The Vault</ion-label>
+  </ion-tab-button>
+  
+  <ion-tab-button tab="notification" [routerLink]="['/notification']">
+    <ion-icon aria-hidden="true" name="notifications" style="color: #0066cc; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #0066cc; font-weight: 600;">Notifications</ion-label>
+    <ion-badge *ngIf="(unreadCount$ | async) as count" [style.display]="count > 0 ? 'flex' : 'none'" style="position: absolute; top: 4px; right: 4px; font-size: 10px; min-width: 18px; height: 18px; padding-left: 4px; padding-right: 4px;">
+      {{count}}
+    </ion-badge>
+  </ion-tab-button>
+  
+  <ion-tab-button tab="account" [routerLink]="['/account']">
+    <ion-icon aria-hidden="true" name="person" style="color: #6b7280; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #6b7280;">Account</ion-label>
+  </ion-tab-button>
+</ion-tab-bar>

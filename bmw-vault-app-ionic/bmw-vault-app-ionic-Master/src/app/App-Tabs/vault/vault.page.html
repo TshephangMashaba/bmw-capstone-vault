@@ -1,0 +1,686 @@
+<ion-content [fullscreen]="true" style="--background: #f5f7fa;">
+  <!-- Hero Banner -->
+  <div class="hero-banner" style="background: linear-gradient(135deg, #9154fb 0%, #085aff 50%, #1a1a1a 100%); padding: 40px 20px; color: white; position: relative;">
+    <!-- Decorative elements remain the same -->
+    <h1 style="font-size: 34px; font-weight: 800; margin: 0 0 16px 0;">Project Day Vault</h1>
+    <p style="font-size: 18px; opacity: 0.92; margin: 0 0 32px 0;">Request assets for your capstone project</p>
+
+    <!-- Action Buttons -->
+<div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
+  <ion-buttons slot="end">
+    <ion-button *ngIf="!isAdmin"  (click)="openCartModal()" fill="clear" style="--color: white; position: relative;">
+      <ion-icon name="cart" style="font-size: 24px;"></ion-icon>
+      <ion-badge *ngIf="cartItemCount > 0" color="danger" style="position: absolute; top: 0; right: 0; font-size: 10px;">{{cartItemCount}}</ion-badge>
+    </ion-button>
+    <ion-button *ngIf="!isAdmin" (click)="openRequestsModal()" fill="clear" style="--color: white;">
+      <ion-icon name="list" style="font-size: 24px;"></ion-icon>
+      <ion-label style="margin-left: 8px;">My Requests</ion-label>
+    </ion-button>
+      <div style="display: flex; gap: 12px;">
+        <ion-button size="small" *ngIf="isAdmin" (click)="openAdminRequestsModal()" fill="outline" style="--color: white; --border-color: white;">
+          <ion-icon slot="start" name="list"></ion-icon>
+          Manage Requests
+        </ion-button>
+        <ion-button size="small" *ngIf="isAdmin" (click)="openCreateAssetModal()" fill="outline" style="--color: white; --border-color: white;">
+          <ion-icon slot="start" name="add"></ion-icon>
+          Create Project Day Asset
+        </ion-button>
+      </div>
+      </ion-buttons>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div style="padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+    <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border-left: 4px solid #0066cc;">
+      <div style="font-size: 20px; font-weight: 700; color: #0066cc;">{{totalAvailableAssets}}</div>
+      <div style="font-size: 12px; color: #666;">Available Today</div>
+    </div>
+    <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border-left: 4px solid #00aa55;">
+      <div style="font-size: 20px; font-weight: 700; color: #00aa55;">{{cartItemCount}}</div>
+      <div style="font-size: 12px; color: #666;">In Your Cart</div>
+    </div>
+    <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border-left: 4px solid #ff9500;">
+      <div style="font-size: 20px; font-weight: 700; color: #ff9500;">{{pendingRequestsCount}}</div>
+      <div style="font-size: 12px; color: #666;">Pending Requests</div>
+    </div>
+  </div>
+
+<!-- In vault.page.html -->
+<app-asset-details 
+  [selectedAsset]="selectedAsset" 
+  [cartItems]="cartItems"
+  [isAdmin]="isAdmin" 
+  (assetUpdated)="handleAssetUpdated($event)"
+  (assetDeleted)="handleAssetDeleted($event)"
+  (addToCart)="addToCartHandler($event)"
+  (removeFromCart)="removeFromCartHandler($event)"
+  *ngIf="selectedAsset">
+</app-asset-details>
+
+<!-- Asset Grid -->
+<div style="padding: 0 0 80px 0; width: 100vw; max-width: 100vw; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px;">
+  <!-- Asset Card -->
+  <ion-card *ngFor="let asset of filteredAssets" 
+            style="margin: 0; border-radius: 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.1);"
+            (click)="viewAsset(asset)"> <!-- Add click handler here -->
+    <div style="height: 140px; position: relative; overflow: hidden;">
+      <!-- Show image if available, otherwise show fallback -->
+      <img *ngIf="getFullImageUrl(asset.imageUrl)" [src]="getFullImageUrl(asset.imageUrl)" style="width: 100%; height: 100%; object-fit: cover;">
+      <div *ngIf="!getFullImageUrl(asset.imageUrl)" [style.background]="getAssetGradient(asset.id)" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+        <ion-icon [name]="getAssetIcon(asset.id)" style="color: white; font-size: 56px;"></ion-icon>
+      </div>
+      <!-- In Asset Card -->
+<ion-badge 
+  [color]="asset.quantityAvailable === 0 ? 'medium' : 'primary'" 
+  style="position: absolute; top: 8px; right: 8px; font-size: 10px; padding: 4px 8px;">
+  {{ asset.quantityAvailable === 0 ? 'Out of Stock' : (asset.quantityAvailable + ' Available') }}
+</ion-badge>
+    </div>
+    <ion-card-header style="padding: 12px 16px 8px;">
+      <ion-card-title style="font-size: 18px; font-weight: 700; color: #1a1a1a; line-height: 1.2;">{{asset.name}}</ion-card-title>
+      <ion-card-subtitle style="font-size: 13px; color: #6b7280; margin-top: 4px;">{{asset.description}}</ion-card-subtitle>
+    </ion-card-header>
+  <ion-card-content style="padding: 0 16px 16px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+    <div>
+      <div style="font-size: 13px; color: #6b7280;">Max: <span style="font-weight: 600;">{{asset.maxLoanDuration}} days</span></div>
+    </div>
+   <div style="display: flex; align-items: center; gap: 8px;">
+  <!-- Decrease Quantity Button -->
+
+<ion-button 
+  *ngIf="isInCart(asset.id)" 
+  size="small" 
+  fill="clear" 
+  (click)="decreaseQuantity(asset.id); $event.stopPropagation(); $event.preventDefault()">
+  <ion-icon name="remove" style="font-size: 16px;"></ion-icon>
+</ion-button>
+
+<div *ngIf="isInCart(asset.id)" style="font-weight: 600;">
+  {{getCartItemQuantity(asset.id)}}
+</div>
+
+<ion-button 
+  *ngIf="isInCart(asset.id)" 
+  size="small" 
+  fill="clear" 
+  (click)="increaseQuantity(asset.id); $event.stopPropagation(); $event.preventDefault()">
+  <ion-icon name="add" style="font-size: 16px;"></ion-icon>
+</ion-button>
+  <!-- Add/Remove Button -->
+  <ion-button *ngIf="!isAdmin" 
+              size="small" 
+              [style.--background]="isInCart(asset.id) ? '#cc0000' : getAssetColor(asset.id)" 
+              style="--border-radius: 8px; height: 36px; margin: 0; font-size: 13px; font-weight: 600;"
+              (click)="handleCartAction(asset, $event)">
+    {{isInCart(asset.id) ? 'Remove' : 'Add'}}
+  </ion-button>
+  <!-- View Button for Admin -->
+  <ion-button *ngIf="isAdmin"
+              size="small"
+              fill="outline"
+              style="--border-radius: 8px; height: 36px; margin: 0; font-size: 13px; font-weight: 600;"
+              (click)="viewAsset(asset); $event.stopPropagation(); $event.preventDefault()">
+    <ion-icon name="eye" slot="start"></ion-icon>
+    Manage
+  </ion-button>
+</div>
+  </div>
+    </ion-card-content>
+  </ion-card>
+  
+</div>
+</ion-content>
+
+
+<ion-tab-bar slot="bottom" style="--background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); --border: none; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); backdrop-filter: blur(10px);">
+  <!-- Home Tab -->
+  <ion-tab-button tab="home" [routerLink]="['/home']">
+    <ion-icon aria-hidden="true" name="home" style="color: #6b7280; font-size: 24px;"></ion-icon>
+    <ion-label style="color: #6b7280; font-weight: 600;">Home</ion-label>
+  </ion-tab-button>
+  
+  <!-- Assets Tab -->
+  <ion-tab-button tab="assets" [routerLink]="['/assets']">
+    <ion-icon aria-hidden="true" name="briefcase" style="color: #6b7280; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #6b7280;">Assets</ion-label>
+  </ion-tab-button>
+  
+  <!-- Special Vault Tab - Circular with Gradient -->
+  <ion-tab-button tab="vault" [routerLink]="['/vault']" class="vault-tab" style="position: relative;">
+    <div style="position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4); border: 3px solid white;">
+      <ion-icon aria-hidden="true" name="storefront" style="color: white; font-size: 24px;"></ion-icon>
+    </div>
+    <ion-label style="color: #0066cc; margin-top: 32px; font-weight: 600; font-size: 11px;">The Vault</ion-label>
+  </ion-tab-button>
+  
+  <!-- Notifications Tab with Badge -->
+  <ion-tab-button tab="notification" [routerLink]="['/notification']">
+    <ion-icon aria-hidden="true" name="notifications" style="color: #6b7280; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #6b7280;">Notifications</ion-label>
+    <ion-badge *ngIf="(unreadCount$ | async) as count" [style.display]="count > 0 ? 'flex' : 'none'" 
+               style="position: absolute; top: 4px; right: 4px; font-size: 10px; min-width: 18px; height: 18px; padding-left: 4px; padding-right: 4px;">
+      {{count}}
+    </ion-badge>
+  </ion-tab-button>
+  
+  <!-- Account Tab -->
+  <ion-tab-button tab="account" [routerLink]="['/account']">
+    <ion-icon aria-hidden="true" name="person" style="color: #6b7280; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #6b7280;">Account</ion-label>
+  </ion-tab-button>
+</ion-tab-bar>
+
+<!-- View Asset Modal -->
+<ion-modal [isOpen]="isAssetModalOpen" (didDismiss)="closeAssetModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #0066cc; --color: white;">
+        <ion-title>Asset Details</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeAssetModal()" style="--color: white;">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div style="text-align: center; margin-bottom: 24px;" *ngIf="selectedAsset">
+        <div style="width: 100%; height: 200px; border-radius: 16px; overflow: hidden;">
+          <img *ngIf="getFullImageUrl(selectedAsset.imageUrl)" [src]="getFullImageUrl(selectedAsset.imageUrl)" style="width: 100%; height: 100%; object-fit: cover;">
+          <div *ngIf="!getFullImageUrl(selectedAsset.imageUrl)" [style.background]="getAssetGradient(selectedAsset.id)" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+            <ion-icon [name]="getAssetIcon(selectedAsset.id)" style="color: white; font-size: 64px;"></ion-icon>
+            </div>
+            </div>
+            </div>
+          
+        
+
+      <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;" *ngIf="selectedAsset">
+        <h2 style="font-size: 20px; font-weight: 700; color: #1a1a1a; margin: 0 0 12px 0;">{{selectedAsset.name}}</h2>
+        <p style="color: #666; margin: 0 0 16px 0;">{{selectedAsset.description}}</p>
+        
+        <ion-grid style="margin-bottom: 16px;">
+          <ion-row>
+            <ion-col size="6">
+              <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Available</div>
+              <div style="font-weight: 600; color: #1a1a1a;">{{selectedAsset.quantityAvailable}} units</div>
+            </ion-col>
+            <ion-col size="6">
+              <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Max Duration</div>
+              <div style="font-weight: 600; color: #1a1a1a;">{{selectedAsset.maxLoanDuration}} days</div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <ion-item style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 16px;">
+          <ion-label>Request Duration (days)</ion-label>
+          <ion-select [(ngModel)]="selectedDuration" interface="action-sheet" style="--padding-start: 12px; --padding-end: 12px;">
+            <ion-select-option *ngFor="let duration of durationOptions" [value]="duration">{{duration}}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-button expand="block" style="--background: #0066cc; --border-radius: 12px; height: 48px; font-weight: 600; margin-top: 16px;"
+                    (click)="addSelectedToCart()">
+          <ion-icon slot="start" name="cart"></ion-icon>
+          Add to Cart
+        </ion-button>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Shopping Cart Modal -->
+<ion-modal [isOpen]="isCartModalOpen" (didDismiss)="closeCartModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #1a1a1a; --color: white;">
+        <ion-title>Your Cart ({{cartItemCount}})</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeCartModal()" style="--color: white;">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <ion-list style="background: transparent;">
+        <!-- Cart Item -->
+         
+    <!-- Cart Item (in Shopping Cart Modal) -->
+<!-- Cart Item (in Shopping Cart Modal) -->
+<ion-item *ngFor="let item of cartItems" style="--background: white; border-radius: 12px; margin-bottom: 12px;">
+  <ion-avatar slot="start" style="width: 48px; height: 48px; border-radius: 8px; overflow: hidden;">
+    <img *ngIf="getFullImageUrl(getAssetImage(item.assetId))" [src]="getFullImageUrl(getAssetImage(item.assetId))" style="width: 100%; height: 100%; object-fit: cover;">
+    <div *ngIf="!getFullImageUrl(getAssetImage(item.assetId))" [style.background]="getAssetColor(item.assetId)" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+      <ion-icon [name]="getAssetIcon(item.assetId)" style="color: white; font-size: 24px;"></ion-icon>
+    </div>
+  </ion-avatar>
+  <ion-label>
+    <h3 style="font-weight: 600; font-size: 14px; color: #1a1a1a; margin-bottom: 4px;">{{getAssetName(item.assetId)}}</h3>
+    <p style="font-size: 12px; color: #666; margin: 0;">{{item.duration}} days</p>
+  </ion-label>
+<ion-button 
+  fill="clear" 
+  (click)="updateCartItemQuantity(item.itemId, item.quantity - 1)">
+  <ion-icon name="remove"></ion-icon>
+</ion-button>
+
+<div>{{item.quantity}}</div>
+
+<ion-button 
+  fill="clear" 
+  (click)="updateCartItemQuantity(item.itemId, item.quantity + 1)">
+  <ion-icon name="add"></ion-icon>
+</ion-button>
+    <ion-button fill="clear" style="--color: #cc0000;" (click)="removeFromCart(item.itemId)">
+      <ion-icon name="trash" style="font-size: 20px;"></ion-icon>
+    </ion-button>
+
+</ion-item>
+      </ion-list>
+
+      <div *ngIf="cartItems.length > 0" style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin: 16px 0 24px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+          <div style="font-size: 14px; color: #666;">Subtotal</div>
+          <div style="font-weight: 600; color: #1a1a1a;">{{cartItemCount}} items</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+          <div style="font-size: 14px; color: #666;">Total Duration</div>
+          <div style="font-weight: 600; color: #1a1a1a;">{{totalCartDuration}} days</div>
+        </div>
+        <ion-button expand="block" style="--background: #0066cc; --border-radius: 12px; height: 48px; font-weight: 600;" (click)="proceedToCheckout()">
+          Proceed to Checkout
+        </ion-button>
+      </div>
+
+      <div *ngIf="cartItems.length === 0" style="text-align: center; padding: 40px 20px;">
+        <ion-icon name="cart-outline" style="font-size: 48px; color: #ccc;"></ion-icon>
+        <h3 style="font-size: 16px; color: #666; margin: 16px 0 8px;">Your cart is empty</h3>
+        <p style="color: #999; margin: 0;">Add some assets to get started</p>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+<!-- Checkout Modal -->
+<ion-modal [isOpen]="isCheckoutModalOpen" (didDismiss)="closeCheckoutModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #0066cc; --color: white;">
+        <ion-title>Checkout</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeCheckoutModal()" style="--color: white;">
+            <ion-icon slot="icon-only" name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form [formGroup]="checkoutForm" (ngSubmit)="submitOrder()">
+        <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: #1a1a1a; margin: 0 0 16px 0;">Request Summary</h3>
+          
+          <div style="margin-bottom: 16px;">
+            <div *ngFor="let item of cartItems" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <div style="font-size: 14px; color: #666;">
+                <ion-icon [name]="getAssetIcon(item.assetId)" [style.color]="getAssetColor(item.assetId)"></ion-icon>
+                {{getAssetName(item.assetId)}}
+                <span *ngIf="item.quantity > 1">(x{{item.quantity}})</span>
+              </div>
+              <div style="font-weight: 600; color: #1a1a1a;">{{item.duration}} days</div>
+            </div>
+          </div>
+
+          <ion-item style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 16px;">
+            <ion-label position="floating">Project Name *</ion-label>
+            <ion-input 
+              type="text" 
+              formControlName="projectName" 
+             
+              [class.invalid]="checkoutForm.get('projectName')?.invalid && checkoutForm.get('projectName')?.touched">
+            </ion-input>
+            <ion-note slot="error" *ngIf="checkoutForm.get('projectName')?.errors?.['required'] && checkoutForm.get('projectName')?.touched">
+              Project name is required
+            </ion-note>
+          </ion-item>
+
+          <ion-item style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 16px;">
+            <ion-label position="floating">Justification *</ion-label>
+            <ion-textarea 
+              rows="3" 
+              formControlName="justification" 
+     
+              [class.invalid]="checkoutForm.get('justification')?.invalid && checkoutForm.get('justification')?.touched">
+            </ion-textarea>
+            <ion-note slot="error" *ngIf="checkoutForm.get('justification')?.errors?.['required'] && checkoutForm.get('justification')?.touched">
+              Justification is required
+            </ion-note>
+          </ion-item>
+
+          <ion-item style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 16px;">
+            <ion-label>Request Date *</ion-label>
+            <ion-datetime-button datetime="requestDate"></ion-datetime-button>
+            <ion-modal [keepContentsMounted]="true">
+              <ng-template>
+<ion-datetime 
+  id="requestDate" 
+  presentation="date" 
+  formControlName="requestDate"
+  [min]="getTomorrowDate()"
+  [max]="getMaxDate()">
+</ion-datetime>
+              </ng-template>
+            </ion-modal>
+            <ion-note slot="error" *ngIf="checkoutForm.get('requestDate')?.errors?.['required'] && checkoutForm.get('requestDate')?.touched">
+              Request date is required
+            </ion-note>
+          </ion-item>
+
+          <ion-button 
+            type="submit" 
+            expand="block" 
+            style="--background: #00aa55; --border-radius: 12px; height: 48px; font-weight: 600;"
+            [disabled]="checkoutForm.invalid || isSubmitting">
+            <span *ngIf="!isSubmitting">Submit Request</span>
+            <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
+          </ion-button>
+        </div>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Order Confirmation Modal -->
+<ion-modal [isOpen]="isConfirmationModalOpen" (didDismiss)="closeConfirmationModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #00aa55; --color: white;">
+        <ion-title>Request Confirmed</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeConfirmationModal()" style="--color: white;">Done</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div style="text-align: center; padding: 40px 20px;">
+        <div style="width: 80px; height: 80px; background: rgba(0,170,85,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+          <ion-icon name="checkmark" style="color: #00aa55; font-size: 48px;"></ion-icon>
+        </div>
+        <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin: 0 0 12px 0;">Request Submitted!</h2>
+        <p style="color: #666; margin: 0 0 24px 0;">Your request ID: <strong>{{orderConfirmation?.orderId}}</strong></p>
+        <p style="color: #666; margin: 0 0 32px 0;">You'll receive a notification when your request is approved.</p>
+        <ion-button expand="block" style="--background: #00aa55; --border-radius: 12px; height: 48px; font-weight: 600;" (click)="viewMyRequests()">
+          View My Requests
+        </ion-button>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- My Requests Modal -->
+<!-- In the requests modal section -->
+<ion-modal [isOpen]="isRequestsModalOpen" (didDismiss)="closeRequestsModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar style="--background: #1a1a1a; --color: white;">
+        <ion-title>{{isAdmin ? 'All Requests' : 'My Requests'}}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeRequestsModal()" style="--color: white;">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <ion-list style="background: transparent;">
+        <!-- Request Item -->
+        <ion-item *ngFor="let order of orders" (click)="viewOrderDetails(order)" style="--background: white; border-radius: 12px; margin-bottom: 12px;">
+          <ion-avatar slot="start" [style.background]="getOrderStatusColor(order.status) + '20'" style="width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <ion-icon [name]="getOrderStatusIcon(order.status)" [style.color]="getOrderStatusColor(order.status)" style="font-size: 20px;"></ion-icon>
+          </ion-avatar>
+          <ion-label>
+            <h3 style="font-weight: 600; font-size: 14px; color: #1a1a1a; margin-bottom: 4px;">{{order.projectName}}</h3>
+            <p style="font-size: 12px; color: #666; margin: 0;">Submitted: {{order.createdAt | date:'mediumDate'}}</p>
+            <p style="font-size: 12px; color: #666; margin: 0;">
+    Order ID: {{order.orderId}}
+  </p>
+           <p *ngIf="isAdmin" style="font-size: 12px; color: #666; margin: 0;">
+  Group: {{order.capstoneGroupName ? order.capstoneGroupName : 'Loading...'}}
+</p>
+          </ion-label>
+          <ion-badge [color]="getOrderStatusBadge(order.status)" style="font-size: 10px; font-weight: 600;">
+            {{order.status}}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Order Details Modal -->
+<ion-modal [isOpen]="isOrderDetailsModalOpen" (didDismiss)="closeOrderDetailsModal()">
+  <ng-template>
+    <ion-header>
+    <ion-toolbar [style.--background]="selectedOrder ? getOrderStatusColor(selectedOrder.status) : '#0066cc'" style="--color: white;">
+        <ion-title>Request Details</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeOrderDetailsModal()" style="--color: white;">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding" *ngIf="selectedOrder">
+      <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h2 style="font-size: 18px; font-weight: 700; color: #1a1a1a; margin: 0;">{{selectedOrder.projectName}}</h2>
+          <ion-badge [color]="getOrderStatusBadge(selectedOrder.status)" style="font-size: 12px; font-weight: 600;">
+            {{selectedOrder.status}}
+          </ion-badge>
+        </div>
+
+<!-- In Order Details Modal -->
+<div *ngIf="isAdmin" style="margin-top: 16px;">
+    <br>
+ 
+  <ion-button expand="block" color="warning" (click)="openStatusApprovalModal(selectedOrder)">
+    <ion-icon slot="start" name="checkmark-done"></ion-icon>
+    Review/Approve Items
+  </ion-button>
+ <br>
+  <br>
+</div>
+<h2 style="font-size: 18px; font-weight: 700; color: #1a1a1a; margin: 0;">
+  {{selectedOrder.projectName}}
+  <small>(ID: {{selectedOrder.orderId}})</small>
+</h2>
+
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Request Date</div>
+          <div style="font-weight: 600; color: #1a1a1a; margin-bottom: 12px;">{{selectedOrder.createdAt | date:'mediumDate'}}</div>
+          
+          <div style="font-size: 12px; color: #999; margin-bottom: 4px;">Justification</div>
+          <div style="color: #666; margin-bottom: 12px;">{{selectedOrder.justification}}</div>
+        </div>
+
+        <h3 style="font-size: 16px; font-weight: 700; color: #1a1a1a; margin: 0 0 12px 0;">Requested Items</h3>
+        <ion-list style="background: transparent;">
+          <ion-item *ngFor="let item of selectedOrder.items" style="--background: #f5f7fa; border-radius: 8px; margin-bottom: 8px;">
+            <ion-avatar slot="start" [style.background]="getAssetColor(item.assetId) + '20'" style="width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+              <ion-icon [name]="getAssetIcon(item.assetId)" [style.color]="getAssetColor(item.assetId)" style="font-size: 16px;"></ion-icon>
+            </ion-avatar>
+
+            <ion-label style="font-size: 14px;">{{getAssetName(item.assetId)}}</ion-label>
+            <div slot="end" style="display: flex; gap: 8px;">
+                <ion-badge [color]="getStatusBadgeColor(item.status)">
+      {{item.status || 'Pending'}}
+    </ion-badge>
+              <ion-badge color="medium" style="font-size: 10px;">{{item.duration}} days</ion-badge>
+              <ion-badge color="medium" style="font-size: 10px;">Qty: {{item.quantity}}</ion-badge>
+            </div>
+            
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="selectedOrder.status === 'Pending'" style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <ion-button expand="block" style="--background: #cc0000; --border-radius: 12px; height: 48px; font-weight: 600;"
+                      (click)="cancelOrder(selectedOrder.orderId)">
+            Cancel Request
+          </ion-button>
+
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Create Asset Modal (Admin) -->
+<ion-modal [isOpen]="isCreateAssetModalOpen" (didDismiss)="closeCreateAssetModal()">
+  <ng-template>
+    <ion-header style="margin-bottom: 0;">
+      <ion-toolbar style="--background: #0066cc; --color: white;">
+        <ion-title>Create New Asset</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeCreateAssetModal()" style="--color: white;">Cancel</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <form [formGroup]="assetForm" (ngSubmit)="createNewAsset()" enctype="multipart/form-data">
+      <div style="text-align: center; margin-bottom: 12px; margin-top: 0;">
+        <div style="width: 120px; height: 120px; background: #f5f7fa; border-radius: 16px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; border: 2px dashed #ccc; position: relative; overflow: hidden;">
+          <img *ngIf="previewImage" [src]="previewImage" style="width: 100%; height: 100%; object-fit: cover;">
+          <ion-icon *ngIf="!previewImage" name="camera" style="font-size: 32px; color: #666;"></ion-icon>
+          <ion-button fill="clear" style="--color: #0066cc; position: absolute; bottom: -12px; right: -12px; --padding-start: 0; --padding-end: 0; --padding-top: 0; --padding-bottom: 0; width: 36px; height: 36px;">
+            <ion-icon name="add" style="font-size: 20px;"></ion-icon>
+            <input type="file" accept="image/*" style="position: absolute; width: 100%; height: 100%; opacity: 0; top: 0; left: 0;" (change)="onImageSelected($event)">
+          </ion-button>
+        </div>
+      </div>
+
+      <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px;">
+        <ion-label position="floating">Asset Name</ion-label>
+        <ion-input type="text" formControlName="name" ></ion-input>
+      </ion-item>
+      
+      <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px;">
+        <ion-label position="floating">Description</ion-label>
+        <ion-textarea rows="3" formControlName="description" ></ion-textarea>
+      </ion-item>
+      
+      <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px;">
+        <ion-label>Max Loan Duration (days)</ion-label>
+        <ion-select interface="popover" formControlName="maxLoanDuration" placeholder="Select duration">
+          <ion-select-option *ngFor="let days of [1,2,3,4,5,6,7,10,14,21,30]" [value]="days">{{days}}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item style="--background: #f5f7fa; border-radius: 12px; margin-bottom: 16px; display: flex; flex-direction: column; align-items: flex-start;">
+        <ion-label style="margin-bottom: 6px;">Quantity Available</ion-label>
+        <ion-select formControlName="quantityAvailable" interface="popover" style="width: 100%;" placeholder="Select quantity">
+          <ion-select-option *ngFor="let qty of [].constructor(20); let i = index" [value]="20 - i">{{20 - i}}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-button type="submit" expand="block" style="--background: #0066cc; --border-radius: 12px; height: 48px; font-weight: 600; margin-top: 24px;"
+                  [disabled]="assetForm.invalid || isCreatingAsset">
+        <span *ngIf="!isCreatingAsset">Create Asset</span>
+        <ion-spinner *ngIf="isCreatingAsset" name="crescent"></ion-spinner>
+      </ion-button>
+    </form>
+  </ng-template>
+</ion-modal>
+
+<!-- Status Approval Modal -->
+<ion-modal [isOpen]="isStatusApprovalModalOpen" (didDismiss)="closeStatusApprovalModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>Approve/Reject Request</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeStatusApprovalModal()">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <ion-card *ngIf="statusApprovalOrder">
+        <ion-card-header>
+          <ion-card-title>{{statusApprovalOrder.projectName}}</ion-card-title>
+          <ion-card-subtitle>Request ID: {{statusApprovalOrder.orderId}}</ion-card-subtitle>
+        </ion-card-header>
+        
+        <ion-card-content>
+          <p><strong>Justification:</strong> {{statusApprovalOrder.justification}}</p>
+          <p><strong>Request Date:</strong> {{statusApprovalOrder.requestDate | date:'mediumDate'}}</p>
+          <p><strong>Status:</strong> {{statusApprovalOrder.status}}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-list>
+        <ion-item-group *ngFor="let item of statusUpdateRequest.items; trackBy: trackByItemId">
+          <ion-item-divider>
+            <ion-label>{{getAssetName(getItemAssetId(item.itemId))}}</ion-label>
+          </ion-item-divider>
+          
+          <ion-item>
+            <ion-label>Status</ion-label>
+            <ion-select [(ngModel)]="item.status" (ionChange)="onStatusChange(item)">
+              <ion-select-option value="Pending">Pending</ion-select-option>
+              <ion-select-option value="Approved">Approved</ion-select-option>
+              <ion-select-option value="Rejected">Rejected</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Add required indicator and validation -->
+          <ion-item *ngIf="item.status === 'Rejected'">
+            <ion-label position="floating">Rejection Reason *</ion-label>
+            <ion-input 
+              [(ngModel)]="item.rejectionReason" 
+              required
+              #reason="ngModel"
+              [class.invalid]="reason.invalid && reason.touched">
+            </ion-input>
+            <ion-note *ngIf="reason.invalid && reason.touched" color="danger">
+              Required for rejected items
+            </ion-note>
+          </ion-item>
+
+          <!-- Add required indicator and validation -->
+          <ion-item *ngIf="item.status === 'Approved'">
+            <ion-label position="floating">Collection Date *</ion-label>
+            <br>
+            <Br>
+     
+<ion-datetime 
+  displayFormat="MMM DD, YYYY" 
+  [(ngModel)]="item.collectionDate"
+  required
+  #date="ngModel"
+  [min]="getTomorrowDate()"
+  [max]="getMaxDate()"
+  [class.invalid]="date.invalid && date.touched">
+</ion-datetime>
+            <ion-note *ngIf="date.invalid && date.touched" color="danger">
+              Required for approved items
+            </ion-note>
+          </ion-item>
+
+          <!-- Add required indicator and validation -->
+          <ion-item *ngIf="item.status === 'Approved'">
+            <ion-label position="floating">Collection Address *</ion-label>
+            <ion-input 
+              [(ngModel)]="item.collectionAddress" 
+              required
+              #address="ngModel"
+              [class.invalid]="address.invalid && address.touched">
+            </ion-input>
+            <ion-note *ngIf="address.invalid && address.touched" color="danger">
+              Required for approved items
+            </ion-note>
+          </ion-item>
+        </ion-item-group>
+      </ion-list>
+
+      <ion-button 
+        expand="block" 
+        color="primary" 
+        (click)="submitStatusApproval()"
+        [disabled]="isSubmittingApproval">
+        <ion-spinner *ngIf="isSubmittingApproval" name="crescent"></ion-spinner>
+        <span *ngIf="!isSubmittingApproval">Submit Approval</span>
+      </ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+  <app-system-loader></app-system-loader>

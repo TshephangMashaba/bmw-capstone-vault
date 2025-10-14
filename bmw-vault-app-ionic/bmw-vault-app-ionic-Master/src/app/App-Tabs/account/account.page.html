@@ -1,0 +1,171 @@
+<ion-content [fullscreen]="true" style="--background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);">
+  <!-- Header Section -->
+  <div style="background: linear-gradient(135deg, #0066cc 0%, #004499 50%, #1a1a1a 100%); padding: 24px 20px; color: white; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <h1 style="font-size: 28px; font-weight: 800; margin: 0 0 12px 0; text-shadow: 0 2px 10px rgba(0,0,0,0.3);">
+      Your Account
+    </h1>
+    <p style="font-size: 14px; opacity: 0.9; margin: 0; line-height: 1.5;">
+      Manage your profile
+    </p>
+  </div>
+
+  <!-- Profile Picture and Logout -->
+  <div style="padding: 20px;">
+    <div style="background: linear-gradient(135deg, #000000 0%, #00184b 100%); border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+      <!-- Profile Picture -->
+<!-- In your account.page.html -->
+<div style="width: 64px; height: 64px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; position: relative;">
+    <ion-icon name="person" *ngIf="!previewUrl" style="color: #6b7280; font-size: 32px;"></ion-icon>
+    <img [src]="previewUrl" *ngIf="previewUrl" alt="Profile Picture" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+    <div style="position: absolute; bottom: -4px; right: -4px; width: 24px; height: 24px; background: #0066cc; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid white;">
+        <ion-icon name="camera" style="color: white; font-size: 12px;"></ion-icon>
+    </div>
+</div>
+<input type="file" id="profileUpload" (change)="onFileChange($event)" accept="image/jpeg, image/png, image/gif" hidden>
+<label for="profileUpload" style="color: white; font-size: 14px; cursor: pointer;">Change Photo</label>
+      </div>
+      
+
+
+  <!-- Personal Information Section -->
+  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+    <h2 style="font-size: 20px; font-weight: 700; color: #1a1a1a; margin: 0 0 16px 0;">Personal Information</h2>
+    <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 24px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <!-- First Name -->
+        <div>
+          <label style="display: block; font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">First Name</label>
+          <input 
+            type="text" 
+            formControlName="firstName"
+            placeholder="First Name" 
+            style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #1a1a1a; background: #ffffff; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
+            [style.borderColor]="profileForm.get('firstName')?.invalid && profileForm.get('firstName')?.touched ? '#cc0000' : '#d1d5db'"
+            [style.boxShadow]="profileForm.get('firstName')?.invalid && profileForm.get('firstName')?.touched ? '0 0 0 3px rgba(204, 0, 0, 0.1)' : 'none'">
+          <div *ngIf="profileForm.get('firstName')?.invalid && profileForm.get('firstName')?.touched" style="color: #cc0000; font-size: 12px; margin-top: 4px;">
+            First name is required
+          </div>
+        </div>
+        
+        <!-- Last Name -->
+        <div>
+          <label style="display: block; font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">Last Name</label>
+          <input 
+            type="text" 
+            formControlName="lastName"
+            placeholder="Last Name" 
+            style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #1a1a1a; background: #ffffff; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
+            [style.borderColor]="profileForm.get('lastName')?.invalid && profileForm.get('lastName')?.touched ? '#cc0000' : '#d1d5db'"
+            [style.boxShadow]="profileForm.get('lastName')?.invalid && profileForm.get('lastName')?.touched ? '0 0 0 3px rgba(204, 0, 0, 0.1)' : 'none'">
+          <div *ngIf="profileForm.get('lastName')?.invalid && profileForm.get('lastName')?.touched" style="color: #cc0000; font-size: 12px; margin-top: 4px;">
+            Last name is required
+          </div>
+        </div>
+        
+        <!-- Email -->
+        <div>
+          <label style="display: block; font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">Email</label>
+          <input 
+            type="email" 
+            formControlName="email"
+            placeholder="you@example.com" 
+            style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #1a1a1a; background: #ffffff; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
+            [style.borderColor]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched ? '#cc0000' : '#d1d5db'"
+            [style.boxShadow]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched ? '0 0 0 3px rgba(204, 0, 0, 0.1)' : 'none'">
+          <div *ngIf="profileForm.get('email')?.hasError('required') && profileForm.get('email')?.touched" style="color: #cc0000; font-size: 12px; margin-top: 4px;">
+            Email is required
+          </div>
+          <div *ngIf="profileForm.get('email')?.hasError('email') && profileForm.get('email')?.touched" style="color: #cc0000; font-size: 12px; margin-top: 4px;">
+            Please enter a valid email
+          </div>
+        </div>
+        
+        <!-- Phone Number -->
+        <div>
+          <label style="display: block; font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">Phone Number</label>
+          <input 
+            type="tel" 
+            formControlName="phoneNumber"
+            placeholder="+1 (555) 123-4567" 
+            style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #1a1a1a; background: #ffffff; outline: none; transition: border-color 0.2s, box-shadow 0.2s;"
+            [style.borderColor]="profileForm.get('phoneNumber')?.invalid && profileForm.get('phoneNumber')?.touched ? '#cc0000' : '#d1d5db'"
+            [style.boxShadow]="profileForm.get('phoneNumber')?.invalid && profileForm.get('phoneNumber')?.touched ? '0 0 0 3px rgba(204, 0, 0, 0.1)' : 'none'">
+        </div>
+      </div>
+      
+      <!-- Actions -->
+      <div style="margin-top: 24px; display: flex; justify-content: end; gap: 16px;">
+        <ion-button fill="outline" style="--border-color: #6b7280; --color: #1a1a1a; --border-radius: 12px; --padding-start: 12px; --padding-end: 12px; --padding-top: 4px; --padding-bottom: 4px; font-size: 13px; height: 32px; min-height: 32px;" (click)="onCancel()">
+          Cancel
+        </ion-button>
+        <ion-button style="--background: linear-gradient(135deg, #0066cc 0%, #004499 100%); --color: white; --border-radius: 12px; --padding-start: 12px; --padding-end: 12px; --padding-top: 4px; --padding-bottom: 4px; font-size: 13px; height: 32px; min-height: 32px;" type="submit" [disabled]="profileForm.invalid || isUpdating">
+          <span *ngIf="!isUpdating">Save Changes</span>
+          <ion-spinner *ngIf="isUpdating" name="crescent"></ion-spinner>
+        </ion-button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Additional Information Section -->
+  <h2 style="font-size: 20px; font-weight: 700; color: #1a1a1a; margin: 24px 0 16px 0;">Additional Information</h2>
+  <div style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+    <!-- Q-Number -->
+    <div>
+      <label style="display: block; font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">Q-Number <span style="font-size: 12px; color: #666;">(read-only)</span></label>
+      <div style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8f9fa; display: flex; align-items: center; font-size: 14px; color: #1a1a1a;">
+        {{ qNumber || 'Not assigned' }}
+        <ion-icon name="information-circle" style="color: #6b7280; font-size: 16px; margin-left: 8px;"></ion-icon>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Button -->
+      <div style="flex: 1; display: flex; justify-content: flex-end;">
+        <ion-button fill="clear" style="--color: #cc0000; --border-radius: 12px; font-weight: 600; font-size: 15px; padding: 0 18px;" (click)="onLogout()">
+          <ion-icon slot="start" name="log-out-outline" style="font-size: 20px; margin-right: 6px;"></ion-icon>
+          <span style="color: #cc0000;">Log Out</span>
+        </ion-button>
+      </div>
+    </div>
+
+
+</ion-content>
+<!-- Replace the existing ion-tab-bar with this: -->
+<ion-tab-bar slot="bottom" style="--background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); --border: none; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); backdrop-filter: blur(10px);">
+  <!-- Home Tab -->
+  <ion-tab-button tab="home" [routerLink]="['/home']">
+    <ion-icon aria-hidden="true" name="home" style="color: #6b7280; font-size: 24px;"></ion-icon>
+    <ion-label style="color: #6b7280; font-weight: 600;">Home</ion-label>
+  </ion-tab-button>
+  
+  <!-- Assets Tab -->
+  <ion-tab-button tab="assets" [routerLink]="['/assets']">
+    <ion-icon aria-hidden="true" name="briefcase" style="color: #6b7280; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #6b7280;">Assets</ion-label>
+  </ion-tab-button>
+  
+  <!-- Special Vault Tab - Circular with Gradient -->
+  <ion-tab-button tab="vault" [routerLink]="['/vault']" class="vault-tab" style="position: relative;">
+    <div style="position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 56px; height: 56px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4); border: 3px solid white;">
+      <ion-icon aria-hidden="true" name="storefront" style="color: white; font-size: 24px;"></ion-icon>
+    </div>
+    <ion-label style="color: #667eea; margin-top: 32px; font-weight: 600; font-size: 11px;">The Vault</ion-label>
+  </ion-tab-button>
+  
+  <!-- Notifications Tab with Badge -->
+  <ion-tab-button tab="notification" [routerLink]="['/notification']">
+    <ion-icon aria-hidden="true" name="notifications" style="color: #6b7280; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #6b7280;">Notifications</ion-label>
+    <ion-badge *ngIf="(unreadCount$ | async) as count" [style.display]="count > 0 ? 'flex' : 'none'" 
+               style="position: absolute; top: 4px; right: 4px; font-size: 10px; min-width: 18px; height: 18px; padding-left: 4px; padding-right: 4px;">
+      {{count}}
+    </ion-badge>
+  </ion-tab-button>
+  
+  <!-- Account Tab -->
+  <ion-tab-button tab="account" [routerLink]="['/account']">
+    <ion-icon aria-hidden="true" name="person" style="color: #0066cc; font-size: 22px;"></ion-icon>
+    <ion-label style="color: #0066cc; font-weight: 600;">Account</ion-label>
+  </ion-tab-button>
+</ion-tab-bar>

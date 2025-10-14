@@ -1,0 +1,35 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom" style="--background: #f0f0f0; --border: none;">
+    <!-- Home Tab -->
+    <ion-tab-button tab="home" [routerLink]="['/home']">
+      <ion-icon aria-hidden="true" name="home" style="color: #5a5a5a;"></ion-icon>
+      <ion-label style="color: #5a5a5a;">Home</ion-label>
+    </ion-tab-button>
+
+    <!-- Assets Tab -->
+    <ion-tab-button tab="assets" [routerLink]="['/asset']">
+      <ion-icon aria-hidden="true" name="briefcase" style="color: #5a5a5a;"></ion-icon>
+      <ion-label style="color: #5a5a5a;">Assets</ion-label>
+    </ion-tab-button>
+
+    <!-- Special Vault Tab - Circular with Gradient -->
+    <ion-tab-button tab="vault" [routerLink]="['/vault']" class="vault-tab">
+      <div class="vault-circle">
+      <ion-icon aria-hidden="true" name="storefront"></ion-icon>
+      </div>
+      <ion-label style="color: #5a5a5a; margin-top: 50px;">The Vault</ion-label>
+    </ion-tab-button>
+
+    <!-- Notifications Tab -->
+    <ion-tab-button tab="notification" [routerLink]="['/notifications']">
+      <ion-icon aria-hidden="true" name="notifications" style="color: #5a5a5a;"></ion-icon>
+      <ion-label style="color: #5a5a5a;">Notifications</ion-label>
+    </ion-tab-button>
+
+    <!-- Account Tab -->
+    <ion-tab-button tab="account" [routerLink]="['/account']">
+      <ion-icon aria-hidden="true" name="person" style="color: #5a5a5a;"></ion-icon>
+      <ion-label style="color: #5a5a5a;">Account</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

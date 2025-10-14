@@ -1,0 +1,55 @@
+.launch-content {
+    --background: linear-gradient(to bottom, #001ec9, #0262df, #a600ff);
+    background: linear-gradient(270deg, #001ec9, #0262df, #a600ff, #001ec9);
+    background-size: 600% 600%;
+    animation: gradientMove 2s ease infinite;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+@keyframes gradientMove {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+
+.logo {
+  max-width: 400px;
+  max-height: 400px;
+}
+
+.button-container {
+  padding: 10px;
+}
+
+.get-started-btn {
+    background: transparent !important;
+    --background: transparent;
+    --background-activated: rgba(0, 15, 41, 0.1);
+    --background-hover: rgba(56, 128, 255, 0.15);
+    --color: white;
+    font-weight: bold;
+    margin-bottom: 30px;
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 95%;
+}

@@ -1,0 +1,64 @@
+<ion-content class="ion-padding">
+  <div class="otp-container">
+    <ion-text color="dark">
+      <h1 class="ion-text-center"><strong>OTP VERIFICATION</strong></h1>
+    </ion-text>
+    
+    <div style="display: flex; justify-content: center; margin-bottom: 16px;">
+      <div style="background: #1976d2; border-radius: 50%; padding: 18px; display: flex; align-items: center; justify-content: center;">
+        <ion-icon name="lock-closed-outline" size="large" style="color: #fff;"></ion-icon>
+      </div>
+    </div>
+    <ion-text color="medium" class="ion-text-center">
+      <p>A One-Time Password (OTP) has been sent to:</p>
+    </ion-text>
+    <ion-text color="primary" class="ion-text-center">
+      <p><strong>{{ email }}</strong></p>
+    </ion-text>
+    
+    <ion-text color="medium" class="ion-text-center">
+      <p>Enter OTP to verify your email</p>
+    </ion-text>
+    <ion-text color="danger" class="ion-text-center">
+      <p><strong>Time remaining: {{ timerDisplay }}</strong></p>
+    </ion-text>
+    
+    <form #otpForm="ngForm" (ngSubmit)="onVerifyOtp()">
+      <!-- OTP Input -->
+      <ion-item class="otp-input-item" lines="none">
+        <ion-input 
+          type="text" 
+          id="otp" 
+          maxlength="6"
+          [(ngModel)]="otp" 
+          name="otp"
+          inputmode="numeric"
+          class="ion-text-center"
+          placeholder="______" 
+          required 
+          pattern="^[0-9]{6}$">
+        </ion-input>
+      </ion-item>
+      
+      <!-- Verify OTP Button -->
+      <ion-button 
+        expand="block" 
+        type="submit"
+        [disabled]="!otpForm.valid"
+        class="verify-button">
+        Verify OTP
+      </ion-button>
+      
+      <!-- Resend OTP Button -->
+      <ion-button 
+        expand="block" 
+        fill="outline"
+        color="dark"
+        type="button"
+        (click)="onResendOtp()"
+        class="resend-button">
+        Resend OTP
+      </ion-button>
+    </form>
+  </div>
+</ion-content>
