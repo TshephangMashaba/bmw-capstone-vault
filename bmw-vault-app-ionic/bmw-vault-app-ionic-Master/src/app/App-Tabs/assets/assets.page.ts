@@ -497,7 +497,7 @@ private setupUserSubscription(): void {
     private async getCurrentCapstoneGroupId(): Promise<string | null> {
     try {
       const response = await this.http.get<string>(
-        `http://localhost:7280/api/project-day-assets/current-group`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/project-day-assets/current-group`,
         { headers: this.getHeaders() }
       ).toPromise();
       return response || null;
@@ -530,18 +530,18 @@ async loadInitialData() {
 
     // Load asset statuses first
     const statusesResponse: any = await this.http.get(
-      `http://localhost:7280/api/Assets/statuses`, { headers }
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/statuses`, { headers }
     ).toPromise();
     this.assetStatuses = statusesResponse;
 
     // Then load other data...
     const typesResponse: any = await this.http.get(
-      `http://localhost:7280/api/Assets/types`, { headers }
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/types`, { headers }
     ).toPromise();
     this.assetTypes = typesResponse;
 
     const conditionsResponse: any = await this.http.get(
-      `http://localhost:7280/api/Assets/conditions`, { headers }
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/conditions`, { headers }
     ).toPromise();
     this.assetConditions = conditionsResponse;
 
@@ -564,8 +564,8 @@ async loadAssets() {
 
     // Students use the my-assets endpoint, admins use the regular endpoint
     const endpoint = this.isAdmin ? 
-      'http://localhost:7280/api/Assets' : 
-      'http://localhost:7280/api/Assets/my-assets';
+      'http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets' : 
+      'http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/my-assets';
 
     const response: any = await this.http.get(
       endpoint,
@@ -684,7 +684,7 @@ async createAsset() {
   try {
     // First create the asset
     const createdAsset: any = await this.http.post(
-      `http://localhost:7280/api/Assets`, 
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets`, 
       formData,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
@@ -782,7 +782,7 @@ async regenerateQrCode() {
 async loadAssetReturnRequests(assetId: number) {
   try {
     const response: any = await this.http.get(
-      `http://localhost:7280/api/AssetReturn/asset/${assetId}`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/AssetReturn/asset/${assetId}`,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
     
@@ -796,7 +796,7 @@ async loadAssetReturnRequests(assetId: number) {
 async loadAssetDetails(assetId: number): Promise<AssetDetail> {
   try {
     const response: any = await this.http.get(
-      `http://localhost:7280/api/Assets/with-details/${assetId}`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/with-details/${assetId}`,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
     
@@ -828,7 +828,7 @@ async updateAssetStatus(assetId: number, statusId: number) {
 
   try {
     await this.http.put(
-      `http://localhost:7280/api/Assets/update-status/${assetId}`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/update-status/${assetId}`,
       { assetStatusId: statusId },
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
@@ -845,7 +845,7 @@ async updateAssetStatus(assetId: number, statusId: number) {
 
   getAssetImageUrl(imagePath: string): string {
     if (!imagePath) return 'assets/default-image.jpg';
-    return `http://localhost:7280${imagePath}`;
+    return `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com${imagePath}`;
   }
 
   handleImageError(event: any) {
@@ -856,7 +856,7 @@ async loadQrCode(assetId: number) {
   try {
     // First try to use the stored QR code
     if (this.selectedAsset?.qrCodeImagePath) {
-      this.qrCodeImage = `http://localhost:7280${this.selectedAsset.qrCodeImagePath}`;
+      this.qrCodeImage = `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com${this.selectedAsset.qrCodeImagePath}`;
     } else {
       // Fallback to generating a fresh one
       const assetLink = `${window.location.origin}/assets/${assetId}`;
@@ -1011,7 +1011,7 @@ async handleScannedAsset(assetId: number) {
 
   try {
     const asset: any = await this.http.get(
-      `http://localhost:7280/api/Assets/${assetId}`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${assetId}`,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
     
@@ -1106,7 +1106,7 @@ async handleScanResult(content: string) {
    private async verifyAssetExists(assetId: number): Promise<boolean> {
     try {
       await this.http.get(
-        `http://localhost:7280/api/Assets/${assetId}`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${assetId}`,
         { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
       ).toPromise();
       return true;
@@ -1185,7 +1185,7 @@ async toggleFlash() {
       }
 
       const students: any = await this.http.get(
-        `http://localhost:7280/api/Assets/students`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/students`,
         { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
       ).toPromise();
       this.students = students;
@@ -1225,7 +1225,7 @@ async toggleFlash() {
       }
 
       await this.http.put(
-        `http://localhost:7280/api/Assets/${this.selectedAsset.assetId}`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${this.selectedAsset.assetId}`,
         formData,
         { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
       ).toPromise();
@@ -1288,7 +1288,7 @@ async updateAsset() {
 
     // Make the PUT request
     await this.http.put(
-      `http://localhost:7280/api/Assets/${this.selectedAsset.assetId}`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${this.selectedAsset.assetId}`,
       formData,
       { headers: headers }
     ).toPromise();
@@ -1377,7 +1377,7 @@ async openEditModal() {
       }
 
       await this.http.patch(
-        `http://localhost:7280/api/Assets/${this.selectedAsset.assetId}/assign`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${this.selectedAsset.assetId}/assign`,
         { userId: this.newAsset.assignedToId },
         { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
       ).toPromise();
@@ -1420,7 +1420,7 @@ async openEditModal() {
       }
 
       await this.http.delete(
-        `http://localhost:7280/api/Assets/${this.selectedAsset.assetId}`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${this.selectedAsset.assetId}`,
         { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
       ).toPromise();
       
@@ -1491,7 +1491,7 @@ async openEditModal() {
       }
 
       await this.http.post(
-        `http://localhost:7280/api/Assets/${this.selectedAsset.assetId}/evaluations`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${this.selectedAsset.assetId}/evaluations`,
         formData,
         { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
       ).toPromise();
@@ -1552,7 +1552,7 @@ async openEditModal() {
       }
 
       const evaluations: any = await this.http.get(
-        `http://localhost:7280/api/Assets/${assetId}/evaluations`,
+        `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${assetId}/evaluations`,
         { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
       ).toPromise();
       this.evaluations = evaluations;
@@ -1602,7 +1602,7 @@ clearSearch() {
 
     // Make the request
     const response: any = await this.http.post(
-      `http://localhost:7280/api/Assets/${assetId}/upload-qr`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${assetId}/upload-qr`,
       formData,
       { headers: { 'Authorization': `Bearer ${token}` } }
     ).toPromise();
@@ -1672,7 +1672,7 @@ async createReturnRequest() {
 
   try {
     const response: any = await this.http.post(
-      `http://localhost:7280/api/AssetReturn/request-return`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/AssetReturn/request-return`,
       this.newReturnRequest,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
@@ -1734,7 +1734,7 @@ async submitStudentSignOff() {
     formData.append('SignatureFile', signatureFile);
 
     await this.http.post(
-      `http://localhost:7280/api/AssetReturn/${this.currentReturnRequest.assetReturnRequestId}/student-signoff`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/AssetReturn/${this.currentReturnRequest.assetReturnRequestId}/student-signoff`,
       formData,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
@@ -1774,7 +1774,7 @@ async submitReturnEvaluation() {
     }
 
     await this.http.post(
-      `http://localhost:7280/api/AssetReturn/${this.currentReturnRequest.assetReturnRequestId}/admin-evaluate`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/AssetReturn/${this.currentReturnRequest.assetReturnRequestId}/admin-evaluate`,
       formData,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
@@ -1797,7 +1797,7 @@ async submitReturnEvaluation() {
 async loadReturnRequests() {
   try {
     const response: any = await this.http.get(
-      `http://localhost:7280/api/AssetReturn`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/AssetReturn`,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
     
@@ -1865,7 +1865,7 @@ async viewReturnDetails(request: AssetReturnRequest) {
   // Load full request details with evaluations
   try {
     const response: any = await this.http.get(
-      `http://localhost:7280/api/AssetReturn/${request.assetReturnRequestId}`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/AssetReturn/${request.assetReturnRequestId}`,
       { headers: { 'Authorization': `Bearer ${this.currentToken}` } }
     ).toPromise();
     
@@ -1882,14 +1882,14 @@ getStudentSignaturePath(notes: string): string | null {
   if (!notes) return null;
   // Match the student signature path after the sign-off text
   const match = notes.match(/Student signed off with electronic signature[\s\S]*?Signature file uploaded:\s*(\/Uploads\/signatures\/[^\s\n]+)/i);
-  return match ? `http://localhost:7280${match[1]}` : null;
+  return match ? `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com${match[1]}` : null;
 }
 
 getAdminSignaturePath(notes: string): string | null {
   if (!notes) return null;
   // Match the admin signature path specifically
   const match = notes.match(/Admin signature uploaded:\s*(\/Uploads\/signatures\/[^\s\n]+)/i);
-  return match ? `http://localhost:7280${match[1]}` : null;
+  return match ? `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com${match[1]}` : null;
 }
 
 

@@ -18,7 +18,7 @@ export interface Profile {
   providedIn: 'root'
 })
 export class PersonalInfoService {
-  private readonly apiUrl = 'http://localhost:7280'; // Base API URL
+  private readonly apiUrl = 'http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com'; // Base API URL
   private readonly baseUrl = `${this.apiUrl}/api/Profile`;
 
   constructor(

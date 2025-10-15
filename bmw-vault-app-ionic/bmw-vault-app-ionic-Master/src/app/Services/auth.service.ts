@@ -61,7 +61,7 @@ export const DEFAULT_AVATAR = '../../../public/default-profile.png';
 
 
 export class AuthService {
-  public apiUrl = 'http://localhost:7280';
+  public apiUrl = 'http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com';
   public currentUserSubject: BehaviorSubject<User | null>;
   public currentUser$: Observable<User | null>;
   public refreshOnboardingSubject = new Subject<void>();

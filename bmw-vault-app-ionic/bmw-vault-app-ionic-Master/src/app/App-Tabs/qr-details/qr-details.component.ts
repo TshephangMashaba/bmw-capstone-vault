@@ -82,7 +82,7 @@ loadAssetDetails() {
     }
 
     const headers = { 'Authorization': `Bearer ${token}` };
-    const baseUrl = 'http://localhost:7280/api/Assets';
+    const baseUrl = 'http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets';
 
     console.log('Loading asset details for ID:', this.assetId); // Debug log
 
@@ -110,7 +110,7 @@ loadAssetDetails() {
 
  loadEvaluations(headers: any) {
     this.http.get<AssetEvaluation[]>(
-      `http://localhost:7280/api/Assets/${this.assetId}/evaluations`,
+      `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/api/Assets/${this.assetId}/evaluations`,
       { headers }
     )
     .pipe(
@@ -146,7 +146,7 @@ loadAssetDetails() {
 
   getAssetImageUrl(imagePath: string): string {
     if (!imagePath) return 'assets/default-image.jpg';
-    return `http://localhost:7280${imagePath}`;
+    return `http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com${imagePath}`;
   }
 
   handleImageError(event: any) {

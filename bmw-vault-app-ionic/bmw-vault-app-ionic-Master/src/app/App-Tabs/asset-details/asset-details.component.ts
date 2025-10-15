@@ -107,7 +107,7 @@ export class AssetDetailsComponent {
   isSubmittingEvaluation = false;
   isLoadingEvaluations = false;
   
-  private apiUrl = 'http://localhost:7280/';
+  private apiUrl = 'http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com/';
 
 constructor(
     private modalCtrl: ModalController,

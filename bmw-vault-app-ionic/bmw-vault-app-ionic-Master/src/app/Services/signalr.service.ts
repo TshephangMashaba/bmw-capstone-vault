@@ -14,7 +14,7 @@ import { distinctUntilChanged } from 'rxjs/operators';
 export class SignalRService {
   private hubConnection!: HubConnection;
   private tokenRefreshSubscription!: Subscription;
-  private apiUrl = 'http://localhost:7280';
+  private apiUrl = 'http://BMW-Capstone-Hub-Backend-dev.eba-5nzdhbqr.af-south-1.elasticbeanstalk.com';
   private notificationsService: NotificationsService | null = null;
   private authService: AuthService | null = null;
 
